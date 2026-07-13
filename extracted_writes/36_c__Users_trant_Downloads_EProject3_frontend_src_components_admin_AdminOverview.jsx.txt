@@ -1,0 +1,67 @@
+=== Write tool call #36 ===
+Line: 53
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\admin\AdminOverview.jsx
+Content length: 2624
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { Spinner, Badge } from '../UI';
+
+export default function AdminOverview() {
+  const [stats, setStats] = useState(null);
+  const [pending, setPending] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([api.userStats(), api.listUsers({ status: 'pending' })])
+      .then(([s, p]) => { setStats(s); setPending(p); })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <Spinner />;
+
+  const cards = [
+    { label: 'Tổng người dùng', value: stats.users, color: 'bg-blue-50 text-blue-700', icon: '👥' },
+    { label: 'Chờ duyệt', value: stats.pending_users, color: 'bg-yellow-50 text-yellow-700', icon: '⏳' },
+    { label: 'Khảo sát', value: stats.surveys, color: 'bg-green-50 text-green-700', icon: '📋' },
+    { label: 'Lượt tham gia', value: stats.responses, color: 'bg-purple-50 text-purple-700', icon: '📊' },
+    { label: 'Cuộc thi', value: stats.contests, color: 'bg-pink-50 text-pink-700', icon: '🏆' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {cards.map(c => (
+          <div key={c.label} className={`card ${c.color}`}>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-2xl">{c.icon}</span>
+            </div>
+            <div className="text-2xl font-bold">{c.value}</div>
+            <div className="text-sm opacity-75">{c.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card">
+        <h3 className="text-lg font-bold text-gray-900 mb-3">⏳ Tài khoản chờ duyệt ({pending.length})</h3>
+        {pending.length === 0 ? (
+          <p className="text-sm text-gray-500 py-4 text-center">Không có tài khoản nào chờ duyệt.</p>
+        ) : (
+          <div className="space-y-2">
+            {pending.slice(0, 5).map(u => (
+              <div key={u.id} className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                <div>
+                  <div className="font-medium text-gray-900">{u.full_name}</div>
+                  <div className="text-sm text-gray-600">{u.email} • <Badge color={u.role === 'lecturer' ? 'blue' : 'green'}>{u.role === 'lecturer' ? 'Giảng viên' : 'Sinh viên'}</Badge></div>
+                </div>
+                <span className="text-xs text-gray-500">{new Date(u.created_at).toLocaleDateString('vi-VN')}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+=== CONTENT END ===

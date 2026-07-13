@@ -1,0 +1,26 @@
+=== Write tool call #69 ===
+Line: 153
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\admin\AdminFAQs.jsx
+Content length: 896
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { Spinner, Modal, useToast } from '../UI';
+
+export default function AdminFAQs() {
+  const toast = useToast();
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState({ question: '', answer: '', category: 'Account' });
+
+  function load() {
+    api.listFAQs().then(setFaqs).catch(console.error).finally(() => setLoading(false));
+  }
+  useEffect(() => { load(); }, []);
+
+  function openCreate() { setEditing(null); setForm({ question: '', answer: '', category: 'Account' }); setModal(true); }
+  function openEdit(f) { setEditing(f); setForm({ question: f.question, answer: f.answer, category: f.category || 'Other' }); setModal(true); }
+}
+=== CONTENT END ===

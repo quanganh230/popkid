@@ -1,0 +1,85 @@
+=== Write tool call #21 ===
+Line: 38
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\services\api.js
+Content length: 3041
+=== CONTENT START ===
+const API_BASE = '/api';
+
+function getToken() {
+  return localStorage.getItem('token');
+}
+
+async function request(path, options = {}) {
+  const token = getToken();
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {}),
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+
+  let data;
+  const text = await response.text();
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text }; }
+
+  if (!response.ok) {
+    const err = new Error(data.message || 'Có lỗi xảy ra');
+    err.status = response.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+export const api = {
+  // auth
+  login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
+  register: (payload) => request('/auth/register', { method: 'POST', body: payload }),
+  me: () => request('/auth/me'),
+  updateProfile: (payload) => request('/auth/profile', { method: 'PUT', body: payload }),
+
+  // users (admin)
+  listUsers: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request('/users' + (qs ? '?' + qs : ''));
+  },
+  userStats: () => request('/users/stats'),
+  approveUser: (id) => request(`/users/${id}/approve`, { method: 'POST' }),
+  rejectUser: (id) => request(`/users/${id}/reject`, { method: 'POST' }),
+  deleteUser: (id) => request(`/users/${id}`, { method: 'DELETE' }),
+
+  // surveys
+  listSurveys: () => request('/surveys'),
+  listAllSurveys: () => request('/surveys/all'),
+  getSurvey: (id) => request(`/surveys/${id}`),
+  surveyResults: (id) => request(`/surveys/${id}/results`),
+  myStats: () => request('/surveys/my-stats'),
+  createSurvey: (payload) => request('/surveys', { method: 'POST', body: payload }),
+  deleteSurvey: (id) => request(`/surveys/${id}`, { method: 'DELETE' }),
+  submitSurvey: (id, answers) => request(`/surveys/${id}/submit`, { method: 'POST', body: { answers } }),
+
+  // contests
+  listContests: () => request('/contests'),
+  getContest: (id) => request(`/contests/${id}`),
+  createContest: (payload) => request('/contests', { method: 'POST', body: payload }),
+  updateContest: (id, payload) => request(`/contests/${id}`, { method: 'PUT', body: payload }),
+  deleteContest: (id) => request(`/contests/${id}`, { method: 'DELETE' }),
+
+  // faq
+  listFAQs: () => request('/faqs'),
+  createFAQ: (payload) => request('/faqs', { method: 'POST', body: payload }),
+  updateFAQ: (id, payload) => request(`/faqs/${id}`, { method: 'PUT', body: payload }),
+  deleteFAQ: (id) => request(`/faqs/${id}`, { method: 'DELETE' }),
+
+  // participation
+  myParticipations: () => request('/participations'),
+  allParticipations: () => request('/participations/all'),
+  createParticipation: (payload) => request('/participations', { method: 'POST', body: payload }),
+  deleteParticipation: (id) => request(`/participations/${id}`, { method: 'DELETE' }),
+};
+=== CONTENT END ===

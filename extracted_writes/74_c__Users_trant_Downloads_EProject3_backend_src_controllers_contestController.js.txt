@@ -1,0 +1,60 @@
+=== Write tool call #74 ===
+Line: 173
+Path: c:\Users\trant\Downloads\EProject3\backend\src\controllers\contestController.js
+Content length: 2238
+=== CONTENT START ===
+const { queryAll, queryOne, runSql } = require('../db');
+
+function listContests(req, res) {
+  const contests = queryAll(`
+    SELECT c.*, u.full_name as winner_name FROM contests c
+    LEFT JOIN users u ON c.winner_id = u.id
+    ORDER BY c.start_date DESC
+  `);
+  res.json(contests);
+}
+
+function getContest(req, res) {
+  const contest = queryOne(`
+    SELECT c.*, u.full_name as winner_name FROM contests c
+    LEFT JOIN users u ON c.winner_id = u.id
+    WHERE c.id = ?`, [req.params.id]);
+  if (!contest) return res.status(404).json({ message: 'Contest not found' });
+  res.json(contest);
+}
+
+function createContest(req, res) {
+  const { title, description, start_date, end_date, prize, status } = req.body;
+  if (!title) return res.status(400).json({ message: 'Please enter a contest title' });
+
+  const result = runSql(
+    `INSERT INTO contests (title, description, start_date, end_date, prize, status)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [title, description || null, start_date || null, end_date || null, prize || null, status || 'upcoming']
+  );
+  res.status(201).json({ message: 'Contest created successfully', id: result.lastInsertRowid });
+}
+
+function updateContest(req, res) {
+  const { id } = req.params;
+  const { title, description, start_date, end_date, prize, status, winner_id, winner_announcement } = req.body;
+  const existing = queryOne('SELECT id FROM contests WHERE id = ?', [id]);
+  if (!existing) return res.status(404).json({ message: 'Contest not found' });
+
+  runSql(
+    `UPDATE contests SET title=?, description=?, start_date=?, end_date=?, prize=?, status=?, winner_id=?, winner_announcement=? WHERE id=?`,
+    [title, description, start_date, end_date, prize, status, winner_id || null, winner_announcement || null, id]
+  );
+  res.json({ message: 'Contest updated successfully' });
+}
+
+function deleteContest(req, res) {
+  const { id } = req.params;
+  const existing = queryOne('SELECT id FROM contests WHERE id = ?', [id]);
+  if (!existing) return res.status(404).json({ message: 'Contest not found' });
+  runSql('DELETE FROM contests WHERE id = ?', [id]);
+  res.json({ message: 'Contest deleted successfully' });
+}
+
+module.exports = { listContests, getContest, createContest, updateContest, deleteContest };
+=== CONTENT END ===

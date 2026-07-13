@@ -1,0 +1,41 @@
+=== Write tool call #72 ===
+Line: 167
+Path: c:\Users\trant\Downloads\EProject3\backend\src\controllers\surveyController.js
+Content length: 1123
+=== CONTENT START ===
+const { queryAll, queryOne, queryValue, runSql } = require('../db');
+
+// Get all active surveys (public list)
+function listSurveys(req, res) {
+  const surveys = queryAll(`
+    SELECT s.*, u.full_name as creator_name,
+      (SELECT COUNT(*) FROM responses r WHERE r.survey_id = s.id) as response_count
+    FROM surveys s
+    LEFT JOIN users u ON s.created_by = u.id
+    WHERE s.is_active = 1
+    ORDER BY s.created_at DESC
+  `);
+  res.json(surveys);
+}
+
+// Get all surveys (admin)
+function listAllSurveys(req, res) {
+  const surveys = queryAll(`
+    SELECT s.*, u.full_name as creator_name,
+      (SELECT COUNT(*) FROM responses r WHERE r.survey_id = s.id) as response_count
+    FROM surveys s
+    LEFT JOIN users u ON s.created_by = u.id
+    ORDER BY s.created_at DESC
+  `);
+  res.json(surveys);
+}
+
+// Get survey with questions
+function getSurvey(req, res) {
+  const { id } = req.params;
+  const survey = queryOne(`
+    SELECT s.*, u.full_name as creator_name FROM surveys s
+    LEFT JOIN users u ON s.created_by = u.id
+    WHERE s.id = ?`, [id]);
+  if (!survey) return res.status(404).json({ message: 'Survey not found' });
+=== CONTENT END ===

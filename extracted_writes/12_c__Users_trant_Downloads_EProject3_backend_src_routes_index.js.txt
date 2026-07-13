@@ -1,0 +1,59 @@
+=== Write tool call #12 ===
+Line: 19
+Path: c:\Users\trant\Downloads\EProject3\backend\src\routes\index.js
+Content length: 3080
+=== CONTENT START ===
+const express = require('express');
+const router = express.Router();
+const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+const authCtrl = require('../controllers/authController');
+const userCtrl = require('../controllers/userController');
+const surveyCtrl = require('../controllers/surveyController');
+const contestCtrl = require('../controllers/contestController');
+const faqCtrl = require('../controllers/faqController');
+const partCtrl = require('../controllers/participationController');
+
+// ===== AUTH =====
+router.post('/auth/register', authCtrl.register);
+router.post('/auth/login', authCtrl.login);
+router.get('/auth/me', authMiddleware, authCtrl.me);
+router.put('/auth/profile', authMiddleware, authCtrl.updateProfile);
+
+// ===== USERS (Admin) =====
+router.get('/users', authMiddleware, roleMiddleware('admin'), userCtrl.listUsers);
+router.get('/users/stats', authMiddleware, roleMiddleware('admin'), userCtrl.stats);
+router.post('/users/:id/approve', authMiddleware, roleMiddleware('admin'), userCtrl.approveUser);
+router.post('/users/:id/reject', authMiddleware, roleMiddleware('admin'), userCtrl.rejectUser);
+router.delete('/users/:id', authMiddleware, roleMiddleware('admin'), userCtrl.deleteUser);
+
+// ===== SURVEYS =====
+router.get('/surveys', surveyCtrl.listSurveys);                       // public list
+router.get('/surveys/my-stats', authMiddleware, surveyCtrl.myStats);
+router.get('/surveys/all', authMiddleware, roleMiddleware('admin'), surveyCtrl.listAllSurveys);
+router.get('/surveys/:id', surveyCtrl.getSurvey);                    // public detail
+router.get('/surveys/:id/results', authMiddleware, surveyCtrl.surveyResults);
+router.post('/surveys/:id/submit', authMiddleware, surveyCtrl.submitSurvey);
+router.post('/surveys', authMiddleware, roleMiddleware('admin'), surveyCtrl.createSurvey);
+router.delete('/surveys/:id', authMiddleware, roleMiddleware('admin'), surveyCtrl.deleteSurvey);
+
+// ===== CONTESTS =====
+router.get('/contests', contestCtrl.listContests);
+router.get('/contests/:id', contestCtrl.getContest);
+router.post('/contests', authMiddleware, roleMiddleware('admin'), contestCtrl.createContest);
+router.put('/contests/:id', authMiddleware, roleMiddleware('admin'), contestCtrl.updateContest);
+router.delete('/contests/:id', authMiddleware, roleMiddleware('admin'), contestCtrl.deleteContest);
+
+// ===== FAQ =====
+router.get('/faqs', faqCtrl.listFAQs);
+router.post('/faqs', authMiddleware, roleMiddleware('admin'), faqCtrl.createFAQ);
+router.put('/faqs/:id', authMiddleware, roleMiddleware('admin'), faqCtrl.updateFAQ);
+router.delete('/faqs/:id', authMiddleware, roleMiddleware('admin'), faqCtrl.deleteFAQ);
+
+// ===== PARTICIPATIONS =====
+router.get('/participations', authMiddleware, partCtrl.myParticipations);
+router.get('/participations/all', authMiddleware, roleMiddleware('admin', 'lecturer'), partCtrl.listParticipations);
+router.post('/participations', authMiddleware, partCtrl.createParticipation);
+router.delete('/participations/:id', authMiddleware, partCtrl.deleteParticipation);
+
+module.exports = router;
+=== CONTENT END ===

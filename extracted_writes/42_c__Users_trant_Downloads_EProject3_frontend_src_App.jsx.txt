@@ -1,0 +1,44 @@
+=== Write tool call #42 ===
+Line: 59
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\App.jsx
+Content length: 1630
+=== CONTENT START ===
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import SurveysPage from './pages/SurveysPage';
+import SurveyDetailPage from './pages/SurveyDetailPage';
+import ProfilePage from './pages/ProfilePage';
+import FAQPage from './pages/FAQPage';
+import ContestsPage from './pages/ContestsPage';
+import ParticipationsPage from './pages/ParticipationsPage';
+import AdminPage from './pages/AdminPage';
+
+export default function App() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/surveys" element={<SurveysPage />} />
+          <Route path="/surveys/:id" element={<SurveyDetailPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/faq" element={<FAQPage />} />
+          <Route path="/contests" element={<ContestsPage />} />
+          <Route path="/participations" element={<ParticipationsPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="*" element={<div className="text-center py-20"><h1 className="text-3xl font-bold">404 - Không tìm thấy trang</h1></div>} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+=== CONTENT END ===

@@ -1,0 +1,117 @@
+=== Write tool call #49 ===
+Line: 136
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\Navbar.jsx
+Content length: 3938
+=== CONTENT START ===
+import React from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const ROLE_LABELS = {
+  admin: 'Administrator',
+  lecturer: 'Lecturer',
+  student: 'Student',
+};
+
+const ROLE_COLORS = {
+  admin: 'bg-purple-100 text-purple-800',
+  lecturer: 'bg-blue-100 text-blue-800',
+  student: 'bg-green-100 text-green-800',
+};
+
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate('/');
+  }
+
+  const menuItems = [
+    { to: '/', label: 'Home', show: true },
+    { to: '/surveys', label: 'Surveys', show: !!user },
+    { to: '/contests', label: 'Contests', show: true },
+    { to: '/participations', label: 'Seminars', show: !!user },
+    { to: '/faq', label: 'Support / FAQ', show: true },
+    { to: '/profile', label: 'Edit Profile', show: !!user },
+    { to: '/admin', label: 'Admin Panel', show: !!user && user.role === 'admin' },
+  ];
+
+  return (
+    <nav className="bg-white shadow-md sticky top-0 z-40 border-b border-gray-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16 items-center">
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center text-white text-xl font-bold group-hover:scale-105 transition-transform">
+              🌱
+            </div>
+            <div className="hidden sm:block">
+              <div className="text-lg font-bold text-gray-900 leading-tight">Green Survey</div>
+              <div className="text-xs text-gray-500">Environmental Survey Platform</div>
+            </div>
+          </Link>
+
+          <div className="hidden lg:flex items-center gap-1">
+            {menuItems.filter(m => m.show).map(item => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  location.pathname === item.to
+                    ? 'bg-primary-50 text-primary-700'
+                    : 'text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {user ? (
+              <>
+                <div className="hidden md:flex flex-col items-end">
+                  <span className="text-sm font-semibold text-gray-900">{user.full_name}</span>
+                  <span className={`badge ${ROLE_COLORS[user.role]} mt-0.5`}>
+                    {ROLE_LABELS[user.role]}
+                  </span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="btn-secondary !py-1.5 text-sm"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn-secondary !py-1.5 text-sm">Sign in</Link>
+                <Link to="/register" className="btn-primary !py-1.5 text-sm">Sign up</Link>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        <div className="lg:hidden flex flex-wrap gap-1 pb-3">
+          {menuItems.filter(m => m.show).map(item => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                location.pathname === item.to
+                  ? 'bg-primary-50 text-primary-700'
+                  : 'text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+=== CONTENT END ===

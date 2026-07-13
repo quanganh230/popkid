@@ -1,0 +1,56 @@
+=== Write tool call #11 ===
+Line: 18
+Path: c:\Users\trant\Downloads\EProject3\backend\src\controllers\participationController.js
+Content length: 1903
+=== CONTENT START ===
+const { queryAll, queryOne, runSql } = require('../db');
+
+// List all participations
+function listParticipations(req, res) {
+  const participations = queryAll(`
+    SELECT p.*, u.full_name as user_name, u.role as user_role
+    FROM participations p
+    LEFT JOIN users u ON p.user_id = u.id
+    ORDER BY p.event_date DESC
+  `);
+  res.json(participations);
+}
+
+// Get my participations
+function myParticipations(req, res) {
+  const rows = queryAll(
+    `SELECT p.*, u.full_name as user_name, u.role as user_role
+     FROM participations p
+     LEFT JOIN users u ON p.user_id = u.id
+     WHERE p.user_id = ?
+     ORDER BY p.event_date DESC`,
+    [req.user.id]
+  );
+  res.json(rows);
+}
+
+function createParticipation(req, res) {
+  const { title, location, participant_count, event_date, description } = req.body;
+  if (!title) return res.status(400).json({ message: 'Vui lòng nhập tên buổi seminar' });
+  const result = runSql(
+    `INSERT INTO participations (user_id, title, location, participant_count, event_date, description)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [req.user.id, title, location || null, participant_count || 0, event_date || null, description || null]
+  );
+  res.status(201).json({ message: 'Ghi nhận buổi seminar thành công', id: result.lastInsertRowid });
+}
+
+function deleteParticipation(req, res) {
+  const { id } = req.params;
+  const existing = queryOne('SELECT * FROM participations WHERE id = ?', [id]);
+  if (!existing) return res.status(404).json({ message: 'Không tìm thấy' });
+  // Only owner or admin can delete
+  if (existing.user_id !== req.user.id && req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Bạn không có quyền xóa bản ghi này' });
+  }
+  runSql('DELETE FROM participations WHERE id = ?', [id]);
+  res.json({ message: 'Xóa thành công' });
+}
+
+module.exports = { listParticipations, myParticipations, createParticipation, deleteParticipation };
+=== CONTENT END ===

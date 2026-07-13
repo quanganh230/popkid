@@ -1,0 +1,38 @@
+=== Write tool call #44 ===
+Line: 86
+Path: c:\Users\trant\Downloads\EProject3\QUICKSTART.md
+Content length: 515
+=== CONTENT START ===
+# Hướng dẫn chạy nhanh
+
+## Cách 1: Mở 2 terminal
+
+**Terminal 1:**
+```bash
+cd backend
+npm install
+npm start
+```
+
+**Terminal 2:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## Truy cập
+
+- Trang chủ: http://localhost:5173
+- API: http://localhost:5000
+
+## Tài khoản test
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@survey.edu.vn | admin123 |
+| Giảng viên | lecturer@survey.edu.vn | lecturer123 |
+| Sinh viên | student@survey.edu.vn | student123 |
+
+Có nút điền nhanh ở trang đăng nhập.
+=== CONTENT END ===

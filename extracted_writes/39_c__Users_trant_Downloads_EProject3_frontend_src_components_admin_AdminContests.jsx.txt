@@ -1,0 +1,136 @@
+=== Write tool call #39 ===
+Line: 56
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\admin\AdminContests.jsx
+Content length: 7105
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { Spinner, Modal, Badge, useToast } from '../UI';
+
+export default function AdminContests() {
+  const toast = useToast();
+  const [contests, setContests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [winnerModal, setWinnerModal] = useState(null);
+  const [form, setForm] = useState({ title: '', description: '', start_date: '', end_date: '', prize: '', status: 'upcoming' });
+  const [winnerForm, setWinnerForm] = useState({ winner_id: '', winner_announcement: '' });
+  const [users, setUsers] = useState([]);
+
+  function load() {
+    api.listContests().then(setContests).catch(console.error).finally(() => setLoading(false));
+  }
+  useEffect(() => { load(); api.listUsers().then(setUsers).catch(() => {}); }, []);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    try {
+      await api.createContest(form);
+      toast.show('Tạo cuộc thi thành công', 'success');
+      setModal(false);
+      setForm({ title: '', description: '', start_date: '', end_date: '', prize: '', status: 'upcoming' });
+      load();
+    } catch (err) { toast.show(err.message, 'error'); }
+  }
+
+  async function handleDelete(id) {
+    if (!confirm('Xóa cuộc thi này?')) return;
+    try { await api.deleteContest(id); toast.show('Đã xóa', 'success'); load(); }
+    catch (e) { toast.show(e.message, 'error'); }
+  }
+
+  async function handleAnnounceWinner() {
+    try {
+      await api.updateContest(winnerModal.id, winnerModal);
+      toast.show('Đã công bố người thắng', 'success');
+      setWinnerModal(null);
+      load();
+    } catch (e) { toast.show(e.message, 'error'); }
+  }
+
+  return (
+    <div>
+      {toast.Component}
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-bold text-gray-900">Danh sách cuộc thi</h2>
+        <button onClick={() => setModal(true)} className="btn-primary">+ Tạo cuộc thi</button>
+      </div>
+
+      {loading ? <Spinner /> :
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {contests.map(c => (
+            <div key={c.id} className="card">
+              <div className="flex items-start justify-between mb-2">
+                <Badge color={c.status === 'finished' ? 'gray' : c.status === 'ongoing' ? 'green' : 'blue'}>
+                  {c.status === 'finished' ? 'Đã kết thúc' : c.status === 'ongoing' ? 'Đang diễn ra' : 'Sắp diễn ra'}
+                </Badge>
+                {c.winner_name && <Badge color="purple">🏆 {c.winner_name}</Badge>}
+              </div>
+              <h3 className="font-bold text-gray-900 mb-1">{c.title}</h3>
+              <p className="text-sm text-gray-600 mb-2">{c.description}</p>
+              <div className="text-xs text-gray-500 mb-3">
+                📅 {c.start_date} → {c.end_date}<br/>
+                🎁 {c.prize || '—'}
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => { setWinnerModal(c); setWinnerForm({ winner_id: c.winner_id || '', winner_announcement: c.winner_announcement || '' }); }} className="btn-secondary !py-1.5 text-xs">
+                  {c.winner_name ? 'Sửa người thắng' : 'Công bố người thắng'}
+                </button>
+                <button onClick={() => handleDelete(c.id)} className="btn-danger !py-1.5 text-xs ml-auto">Xóa</button>
+              </div>
+            </div>
+          ))}
+          {contests.length === 0 && <p className="text-gray-500 col-span-2 text-center py-8">Chưa có cuộc thi nào.</p>}
+        </div>
+      }
+
+      <Modal open={modal} onClose={() => setModal(false)} title="Tạo cuộc thi mới">
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Tiêu đề *</label>
+            <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="input-field" required /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Mô tả</label>
+            <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="input-field" rows={2} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Bắt đầu</label>
+              <input type="date" value={form.start_date} onChange={e => setForm({ ...form, start_date: e.target.value })} className="input-field" /></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Kết thúc</label>
+              <input type="date" value={form.end_date} onChange={e => setForm({ ...form, end_date: e.target.value })} className="input-field" /></div>
+          </div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Giải thưởng</label>
+            <input value={form.prize} onChange={e => setForm({ ...form, prize: e.target.value })} className="input-field" placeholder="VD: 10.000.000 VNĐ" /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Trạng thái</label>
+            <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className="input-field">
+              <option value="upcoming">Sắp diễn ra</option>
+              <option value="ongoing">Đang diễn ra</option>
+              <option value="finished">Đã kết thúc</option>
+            </select></div>
+          <div className="flex gap-2 justify-end">
+            <button type="button" onClick={() => setModal(false)} className="btn-secondary">Hủy</button>
+            <button type="submit" className="btn-primary">Tạo</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={!!winnerModal} onClose={() => setWinnerModal(null)} title={`Công bố người thắng: ${winnerModal?.title}`}>
+        <div className="space-y-3">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Chọn người thắng</label>
+            <select value={winnerForm.winner_id} onChange={e => setWinnerForm({ ...winnerForm, winner_id: e.target.value })} className="input-field">
+              <option value="">-- Chọn --</option>
+              {users.map(u => <option key={u.id} value={u.id}>{u.full_name} ({u.email})</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Thông báo</label>
+            <textarea value={winnerForm.winner_announcement} onChange={e => setWinnerForm({ ...winnerForm, winner_announcement: e.target.value })} className="input-field" rows={3} placeholder="Lời chúc mừng, chi tiết giải thưởng..." />
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button onClick={() => setWinnerModal(null)} className="btn-secondary">Hủy</button>
+            <button onClick={async () => { await handleAnnounceWinner(); }} className="btn-primary">Công bố</button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}
+=== CONTENT END ===

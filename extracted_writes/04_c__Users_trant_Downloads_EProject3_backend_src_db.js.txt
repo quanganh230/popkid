@@ -1,0 +1,339 @@
+=== Write tool call #4 ===
+Line: 11
+Path: c:\Users\trant\Downloads\EProject3\backend\src\db.js
+Content length: 10347
+=== CONTENT START ===
+const initSqlJs = require('sql.js');
+const fs = require('fs');
+const path = require('path');
+
+const DB_PATH = path.join(__dirname, '..', 'data', 'survey.db');
+
+let db = null;
+
+async function initDatabase() {
+  const SQL = await initSqlJs();
+
+  // Load existing db if exists
+  if (fs.existsSync(DB_PATH)) {
+    const fileBuffer = fs.readFileSync(DB_PATH);
+    db = new SQL.Database(fileBuffer);
+  } else {
+    db = new SQL.Database();
+  }
+
+  createTables();
+  seedData();
+  saveDatabase();
+}
+
+function createTables() {
+  // Users - 3 roles
+  db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK(role IN ('admin','lecturer','student')),
+      student_staff_id TEXT,
+      class_name TEXT,
+      major TEXT,
+      enrollment_date TEXT,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // Surveys
+  db.run(`
+    CREATE TABLE IF NOT EXISTS surveys (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      category TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      is_active INTEGER DEFAULT 1,
+      created_by INTEGER NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (created_by) REFERENCES users(id)
+    );
+  `);
+
+  // Questions
+  db.run(`
+    CREATE TABLE IF NOT EXISTS questions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      survey_id INTEGER NOT NULL,
+      question_text TEXT NOT NULL,
+      question_type TEXT NOT NULL CHECK(question_type IN ('single','multiple','text','rating')),
+      options TEXT,
+      order_num INTEGER DEFAULT 0,
+      FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Responses (one per user per survey)
+  db.run(`
+    CREATE TABLE IF NOT EXISTS responses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      survey_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(survey_id, user_id),
+      FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Answers
+  db.run(`
+    CREATE TABLE IF NOT EXISTS answers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      response_id INTEGER NOT NULL,
+      question_id INTEGER NOT NULL,
+      answer_text TEXT,
+      FOREIGN KEY (response_id) REFERENCES responses(id) ON DELETE CASCADE,
+      FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Contests
+  db.run(`
+    CREATE TABLE IF NOT EXISTS contests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      prize TEXT,
+      status TEXT DEFAULT 'upcoming' CHECK(status IN ('upcoming','ongoing','finished')),
+      winner_id INTEGER,
+      winner_announcement TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (winner_id) REFERENCES users(id)
+    );
+  `);
+
+  // FAQ
+  db.run(`
+    CREATE TABLE IF NOT EXISTS faqs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      question TEXT NOT NULL,
+      answer TEXT NOT NULL,
+      category TEXT,
+      order_num INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  // Effective Participation (seminars)
+  db.run(`
+    CREATE TABLE IF NOT EXISTS participations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      location TEXT,
+      participant_count INTEGER DEFAULT 0,
+      event_date TEXT,
+      description TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+}
+
+function seedData() {
+  const bcrypt = require('bcryptjs');
+
+  // Check if admin exists
+  const result = db.exec("SELECT COUNT(*) as c FROM users WHERE role='admin'");
+  const adminCount = result.length > 0 ? result[0].values[0][0] : 0;
+
+  if (adminCount === 0) {
+    // Default admin
+    const adminHash = bcrypt.hashSync('admin123', 10);
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, status)
+       VALUES (?, ?, ?, 'admin', 'approved')`,
+      ['Administrator', 'admin@survey.edu.vn', adminHash]
+    );
+
+    // Sample approved lecturer
+    const lecturerHash = bcrypt.hashSync('lecturer123', 10);
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'lecturer', ?, ?, ?, ?, 'approved')`,
+      ['Nguyễn Văn Giảng', 'lecturer@survey.edu.vn', lecturerHash, 'GV001', 'Khoa CNTT', 'Công nghệ thông tin', '2015-09-01']
+    );
+
+    // Sample approved student
+    const studentHash = bcrypt.hashSync('student123', 10);
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, 'approved')`,
+      ['Trần Văn Sinh', 'student@survey.edu.vn', studentHash, 'SV001', 'CNTT-K15', 'Công nghệ thông tin', '2021-09-01']
+    );
+
+    // Sample FAQs
+    const faqs = [
+      ['Làm thế nào để đăng ký tài khoản?', 'Bạn vào mục "Đăng ký", chọn vai trò (Giảng viên hoặc Sinh viên), điền đầy đủ thông tin và gửi yêu cầu. Admin sẽ phê duyệt trong vòng 24-48h.', 'Tài khoản'],
+      ['Sau bao lâu được phê duyệt?', 'Thông thường tài khoản được phê duyệt trong vòng 24-48 giờ làm việc. Bạn sẽ nhận email khi tài khoản được duyệt.', 'Tài khoản'],
+      ['Cách tham gia khảo sát như thế nào?', 'Sau khi đăng nhập, vào trang "Trang chủ" hoặc "Bảng khảo sát", chọn khảo sát đang mở và nhấn "Tham gia".', 'Khảo sát'],
+      ['Tôi gặp lỗi khi nộp bài khảo sát?', 'Vui lòng kiểm tra kết nối mạng, đảm bảo đã trả lời tất cả câu hỏi bắt buộc. Nếu vẫn lỗi, liên hệ Admin qua mục Hỗ trợ.', 'Lỗi'],
+      ['Vì sao tôi không tham gia được khảo sát?', 'Có thể do (1) Tài khoản chưa được duyệt, (2) Khảo sát đã hết hạn, (3) Bạn đã tham gia khảo sát này rồi. Kiểm tra lại trong trang chủ.', 'Khảo sát'],
+      ['Cách thay đổi thông tin cá nhân?', 'Vào menu "Chỉnh sửa hồ sơ", cập nhật thông tin và nhấn "Lưu".', 'Tài khoản'],
+      ['Tôi quên mật khẩu?', 'Liên hệ Admin qua email admin@survey.edu.vn để được hỗ trợ reset mật khẩu.', 'Tài khoản'],
+      ['Làm sao xem kết quả khảo sát?', 'Sau khi nộp bài, bạn có thể xem kết quả tổng hợp của khảo sát đó. Một số khảo sát sẽ công bố kết quả sau khi đóng.', 'Khảo sát'],
+    ];
+    faqs.forEach((f, i) => {
+      db.run(
+        `INSERT INTO faqs (question, answer, category, order_num) VALUES (?, ?, ?, ?)`,
+        [f[0], f[1], f[2], i]
+      );
+    });
+
+    // Sample surveys
+    db.run(
+      `INSERT INTO surveys (title, description, category, start_date, end_date, is_active, created_by)
+       VALUES (?, ?, ?, ?, ?, 1, 1)`,
+      [
+        'Khảo sát mức độ hài lòng về cơ sở vật chất',
+        'Khảo sát đánh giá cơ sở vật chất trong khuôn viên trường',
+        'Cơ sở vật chất',
+        '2026-07-01',
+        '2026-08-31'
+      ]
+    );
+
+    const surveyId = db.exec("SELECT last_insert_rowid() as id")[0].values[0][0];
+
+    db.run(
+      `INSERT INTO questions (survey_id, question_text, question_type, options, order_num)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        surveyId,
+        'Bạn đánh giá thế nào về phòng học?',
+        'single',
+        JSON.stringify(['Rất tốt', 'Tốt', 'Trung bình', 'Kém']),
+        1
+      ]
+    );
+
+    db.run(
+      `INSERT INTO questions (survey_id, question_text, question_type, options, order_num)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        surveyId,
+        'Bạn đánh giá thế nào về thư viện?',
+        'rating',
+        null,
+        2
+      ]
+    );
+
+    db.run(
+      `INSERT INTO questions (survey_id, question_text, question_type, options, order_num)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        surveyId,
+        'Bạn đánh giá thế nào về căng-tin?',
+        'single',
+        JSON.stringify(['Rất tốt', 'Tốt', 'Trung bình', 'Kém']),
+        3
+      ]
+    );
+
+    db.run(
+      `INSERT INTO questions (survey_id, question_text, question_type, options, order_num)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        surveyId,
+        'Góp ý của bạn để cải thiện cơ sở vật chất?',
+        'text',
+        null,
+        4
+      ]
+    );
+
+    // Sample contest
+    db.run(
+      `INSERT INTO contests (title, description, start_date, end_date, prize, status)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        'Cuộc thi Ý tưởng xanh 2026',
+        'Cuộc thi tìm kiếm ý tưởng bảo vệ môi trường sáng tạo nhất',
+        '2026-08-01',
+        '2026-10-31',
+        '10.000.000 VNĐ + Giấy chứng nhận',
+        'upcoming'
+      ]
+    );
+
+    // Sample participation
+    db.run(
+      `INSERT INTO participations (user_id, title, location, participant_count, event_date, description)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        2,
+        'Seminar: Biến đổi khí hậu và giới trẻ',
+        'Hội trường A - Trường ĐH CNTT',
+        150,
+        '2026-06-15',
+        'Buổi chia sẻ về tác động của biến đổi khí hậu đến giới trẻ và các hành động cụ thể có thể thực hiện.'
+      ]
+    );
+  }
+}
+
+function saveDatabase() {
+  const data = db.export();
+  const buffer = Buffer.from(data);
+  const dir = path.dirname(DB_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  fs.writeFileSync(DB_PATH, buffer);
+}
+
+function getDb() {
+  return db;
+}
+
+function queryAll(sql, params = []) {
+  const stmt = db.prepare(sql);
+  stmt.bind(params);
+  const rows = [];
+  while (stmt.step()) {
+    rows.push(stmt.getAsObject());
+  }
+  stmt.free();
+  return rows;
+}
+
+function queryOne(sql, params = []) {
+  const rows = queryAll(sql, params);
+  return rows[0] || null;
+}
+
+function runSql(sql, params = []) {
+  const stmt = db.prepare(sql);
+  stmt.bind(params);
+  stmt.step();
+  stmt.free();
+  saveDatabase();
+  // get last insert rowid
+  const result = db.exec("SELECT last_insert_rowid() as id");
+  return result.length > 0 ? { lastInsertRowid: result[0].values[0][0] } : { lastInsertRowid: 0 };
+}
+
+module.exports = {
+  initDatabase,
+  getDb,
+  queryAll,
+  queryOne,
+  runSql,
+  saveDatabase
+};
+=== CONTENT END ===

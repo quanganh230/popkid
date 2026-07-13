@@ -1,0 +1,47 @@
+=== Write tool call #24 ===
+Line: 41
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\Footer.jsx
+Content length: 1892
+=== CONTENT START ===
+import React from 'react';
+
+export default function Footer() {
+  return (
+    <footer className="bg-gray-900 text-gray-300 mt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center text-white">🌱</div>
+              <span className="text-lg font-bold text-white">Green Survey</span>
+            </div>
+            <p className="text-sm text-gray-400">
+              Hệ thống khảo sát môi trường trực tuyến - Nơi mọi ý kiến đều có giá trị vì một hành tinh xanh.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-white font-semibold mb-3">Liên kết nhanh</h4>
+            <ul className="space-y-2 text-sm">
+              <li><a href="/" className="hover:text-primary-400">Trang chủ</a></li>
+              <li><a href="/surveys" className="hover:text-primary-400">Bảng khảo sát</a></li>
+              <li><a href="/contests" className="hover:text-primary-400">Cuộc thi</a></li>
+              <li><a href="/faq" className="hover:text-primary-400">Hỗ trợ/FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white font-semibold mb-3">Liên hệ</h4>
+            <ul className="space-y-2 text-sm text-gray-400">
+              <li>📧 admin@survey.edu.vn</li>
+              <li>📞 (024) 1234 5678</li>
+              <li>📍 Hà Nội, Việt Nam</li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-gray-800 mt-8 pt-6 text-center text-sm text-gray-500">
+          © 2026 Green Survey. All rights reserved. | Đồ án EProject3 - Website Khảo sát Môi trường.
+        </div>
+      </div>
+    </footer>
+  );
+}
+=== CONTENT END ===

@@ -1,0 +1,68 @@
+=== Write tool call #35 ===
+Line: 52
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\pages\AdminPage.jsx
+Content length: 2392
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import AdminUsers from '../components/admin/AdminUsers';
+import AdminSurveys from '../components/admin/AdminSurveys';
+import AdminContests from '../components/admin/AdminContests';
+import AdminFAQs from '../components/admin/AdminFAQs';
+import AdminParticipations from '../components/admin/AdminParticipations';
+import AdminOverview from '../components/admin/AdminOverview';
+import { Spinner } from '../components/UI';
+
+export default function AdminPage() {
+  const { user, loading } = useAuth();
+  const [tab, setTab] = useState('overview');
+
+  if (loading) return <div className="py-20"><Spinner size="lg" /></div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role !== 'admin') return <Navigate to="/" replace />;
+
+  const tabs = [
+    { id: 'overview', label: 'Tổng quan', icon: '📊' },
+    { id: 'users', label: 'Người dùng', icon: '👥' },
+    { id: 'surveys', label: 'Khảo sát', icon: '📋' },
+    { id: 'contests', label: 'Cuộc thi', icon: '🏆' },
+    { id: 'faqs', label: 'FAQ', icon: '❓' },
+    { id: 'participations', label: 'Seminar', icon: '🎤' },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-900">⚙️ Bảng điều khiển Admin</h1>
+        <p className="text-gray-500 mt-1">Quản lý toàn bộ hệ thống</p>
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-gray-200">
+        {tabs.map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2 font-medium text-sm transition-colors border-b-2 ${
+              tab === t.id
+                ? 'border-primary-600 text-primary-700'
+                : 'border-transparent text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            {t.icon} {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div>
+        {tab === 'overview' && <AdminOverview />}
+        {tab === 'users' && <AdminUsers />}
+        {tab === 'surveys' && <AdminSurveys />}
+        {tab === 'contests' && <AdminContests />}
+        {tab === 'faqs' && <AdminFAQs />}
+        {tab === 'participations' && <AdminParticipations />}
+      </div>
+    </div>
+  );
+}
+=== CONTENT END ===

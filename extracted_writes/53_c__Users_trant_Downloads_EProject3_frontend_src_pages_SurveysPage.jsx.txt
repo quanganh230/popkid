@@ -1,0 +1,91 @@
+=== Write tool call #53 ===
+Line: 138
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\pages\SurveysPage.jsx
+Content length: 3259
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { Spinner, Empty, Badge } from '../components/UI';
+
+export default function SurveysPage() {
+  const { user } = useAuth();
+  const [surveys, setSurveys] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    api.listSurveys().then(setSurveys).catch(console.error).finally(() => setLoading(false));
+  }, [user]);
+
+  function isClosed(s) {
+    if (!s.end_date) return false;
+    return new Date(s.end_date) < new Date();
+  }
+
+  const filtered = surveys.filter(s => {
+    if (filter === 'closed') return isClosed(s);
+    if (filter === 'open') return !isClosed(s);
+    return true;
+  });
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">📋 Surveys</h1>
+          <p className="text-gray-500 mt-1">Discover and join environmental surveys</p>
+        </div>
+      </div>
+
+      <div className="flex gap-2 mb-6">
+        {[
+          { id: 'all', label: 'All' },
+          { id: 'open', label: 'Open' },
+          { id: 'closed', label: 'Closed' },
+        ].map(f => (
+          <button
+            key={f.id}
+            onClick={() => setFilter(f.id)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              filter === f.id
+                ? 'bg-primary-600 text-white'
+                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {loading ? <Spinner /> :
+        filtered.length === 0 ? <Empty icon="📭" title="No surveys found" /> :
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filtered.map(s => {
+            const closed = isClosed(s);
+            return (
+              <Link key={s.id} to={`/surveys/${s.id}`} className="card hover:shadow-lg transition-all hover:-translate-y-1 group">
+                <div className="flex items-start justify-between mb-3">
+                  {s.category && <Badge color="green">{s.category}</Badge>}
+                  {closed ? <Badge color="gray">Closed</Badge> : <Badge color="green">Open</Badge>}
+                </div>
+                <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors mb-2 line-clamp-2">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-gray-500 line-clamp-3 mb-4 min-h-[3.75rem]">
+                  {s.description || 'Online environmental survey'}
+                </p>
+                <div className="flex items-center justify-between text-xs text-gray-500 pt-3 border-t border-gray-100">
+                  <span>📊 {s.response_count} responses</span>
+                  <span className="text-primary-600 font-medium">View details →</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      }
+    </div>
+  );
+}
+=== CONTENT END ===

@@ -1,0 +1,99 @@
+=== Write tool call #32 ===
+Line: 49
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\pages\FAQPage.jsx
+Content length: 3625
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
+import { Spinner, Empty, Badge } from '../components/UI';
+
+export default function FAQPage() {
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [openId, setOpenId] = useState(null);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    api.listFAQs().then(setFaqs).catch(console.error).finally(() => setLoading(false));
+  }, []);
+
+  const filtered = faqs.filter(f =>
+    f.question.toLowerCase().includes(search.toLowerCase()) ||
+    f.answer.toLowerCase().includes(search.toLowerCase()) ||
+    (f.category || '').toLowerCase().includes(search.toLowerCase())
+  );
+
+  // group by category
+  const grouped = filtered.reduce((acc, f) => {
+    const cat = f.category || 'Khác';
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(f);
+    return acc;
+  }, {});
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <div className="text-center mb-8">
+        <div className="text-5xl mb-3">❓</div>
+        <h1 className="text-3xl font-bold text-gray-900">Hỗ trợ / FAQ</h1>
+        <p className="text-gray-500 mt-2">Giải đáp các câu hỏi thường gặp về hệ thống khảo sát</p>
+      </div>
+
+      <div className="mb-6">
+        <input
+          type="text"
+          placeholder="🔍 Tìm kiếm câu hỏi..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="input-field"
+        />
+      </div>
+
+      {loading ? <Spinner /> :
+        filtered.length === 0 ? <Empty icon="🤔" title="Không tìm thấy câu hỏi phù hợp" /> :
+        <div className="space-y-6">
+          {Object.entries(grouped).map(([cat, items]) => (
+            <div key={cat}>
+              <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <Badge color="green">{cat}</Badge>
+                <span className="text-sm text-gray-500">({items.length})</span>
+              </h2>
+              <div className="space-y-2">
+                {items.map(f => (
+                  <div key={f.id} className="card !p-0 overflow-hidden">
+                    <button
+                      onClick={() => setOpenId(openId === f.id ? null : f.id)}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between hover:bg-gray-50"
+                    >
+                      <span className="font-medium text-gray-900">{f.question}</span>
+                      <span className={`text-gray-400 transition-transform ${openId === f.id ? 'rotate-180' : ''}`}>▼</span>
+                    </button>
+                    {openId === f.id && (
+                      <div className="px-5 pb-4 pt-2 text-gray-600 border-t border-gray-100 bg-gray-50">
+                        {f.answer}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      }
+
+      <div className="mt-10 card bg-gradient-to-r from-primary-50 to-emerald-50 border-primary-100">
+        <div className="flex items-start gap-4">
+          <div className="text-3xl">💬</div>
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-1">Không tìm thấy câu trả lời?</h3>
+            <p className="text-sm text-gray-600 mb-3">Liên hệ với Admin qua email:</p>
+            <a href="mailto:admin@survey.edu.vn" className="text-primary-600 font-medium hover:underline">
+              📧 admin@survey.edu.vn
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+=== CONTENT END ===

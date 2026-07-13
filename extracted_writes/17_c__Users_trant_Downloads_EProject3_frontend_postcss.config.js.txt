@@ -1,0 +1,12 @@
+=== Write tool call #17 ===
+Line: 34
+Path: c:\Users\trant\Downloads\EProject3\frontend\postcss.config.js
+Content length: 79
+=== CONTENT START ===
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+=== CONTENT END ===

@@ -1,0 +1,56 @@
+=== Write tool call #59 ===
+Line: 140
+Path: unknown_59
+Content length: 1541
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { Spinner } from '../components/UI';
+
+const ROLE_LABELS = { admin: 'Administrator', lecturer: 'Lecturer', student: 'Student' };
+
+export default function ProfilePage() {
+  const { user, refreshUser } = useAuth();
+  const [form, setForm] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    api.me().then(u => {
+      setForm({
+        full_name: u.full_name || '',
+        student_staff_id: u.student_staff_id || '',
+        class_name: u.class_name || '',
+        major: u.major || '',
+        enrollment_date: u.enrollment_date || '',
+        password: '',
+      });
+    }).finally(() => setLoading(false));
+  }, []);
+
+  function update(k, v) { setForm(prev => ({ ...prev, [k]: v })); }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setMessage('');
+    try {
+      const payload = { ...form };
+      if (!payload.password) delete payload.password;
+      await api.updateProfile(payload);
+      setMessage('✓ Profile updated successfully');
+      await refreshUser();
+      setForm(prev => ({ ...prev, password: '' }));
+    } catch (err) {
+      setMessage('✕ ' + err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading || !form) return <div className="py-12"><Spinner size="lg" /></div>;
+
+  return (
+=== CONTENT END ===

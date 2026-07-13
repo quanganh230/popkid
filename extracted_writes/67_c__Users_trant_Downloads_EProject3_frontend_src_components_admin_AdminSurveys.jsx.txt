@@ -1,0 +1,36 @@
+=== Write tool call #67 ===
+Line: 148
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\admin\AdminSurveys.jsx
+Content length: 1116
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { Spinner, Modal, useToast } from '../UI';
+
+export default function AdminSurveys() {
+  const toast = useToast();
+  const [surveys, setSurveys] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({
+    title: '', description: '', category: '', start_date: '', end_date: '',
+    questions: []
+  });
+
+  function load() {
+    setLoading(true);
+    api.listAllSurveys().then(setSurveys).catch(console.error).finally(() => setLoading(false));
+  }
+  useEffect(() => { load(); }, []);
+
+  function addQuestion() {
+    setForm(f => ({ ...f, questions: [...f.questions, { question_text: '', question_type: 'single', options: '', order_num: f.questions.length + 1 }] }));
+  }
+  function updateQ(idx, key, val) {
+    setForm(f => ({ ...f, questions: f.questions.map((q, i) => i === idx ? { ...q, [key]: val } : q) }));
+  }
+  function removeQ(idx) {
+    setForm(f => ({ ...f, questions: f.questions.filter((_, i) => i !== idx) }));
+  }
+}
+=== CONTENT END ===

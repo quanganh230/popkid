@@ -1,0 +1,512 @@
+[
+  {
+    "n": 1,
+    "line": 6,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\package.json",
+    "length": 468
+  },
+  {
+    "n": 2,
+    "line": 8,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\package.json",
+    "length": 405
+  },
+  {
+    "n": 3,
+    "line": 10,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\.env",
+    "length": 97
+  },
+  {
+    "n": 4,
+    "line": 11,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\db.js",
+    "length": 10347
+  },
+  {
+    "n": 5,
+    "line": 12,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\middleware\\auth.js",
+    "length": 908
+  },
+  {
+    "n": 6,
+    "line": 13,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\authController.js",
+    "length": 3887
+  },
+  {
+    "n": 7,
+    "line": 14,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\userController.js",
+    "length": 2456
+  },
+  {
+    "n": 8,
+    "line": 15,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\surveyController.js",
+    "length": 6228
+  },
+  {
+    "n": 9,
+    "line": 16,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\contestController.js",
+    "length": 2248
+  },
+  {
+    "n": 10,
+    "line": 17,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\faqController.js",
+    "length": 1535
+  },
+  {
+    "n": 11,
+    "line": 18,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\participationController.js",
+    "length": 1903
+  },
+  {
+    "n": 12,
+    "line": 19,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\routes\\index.js",
+    "length": 3080
+  },
+  {
+    "n": 13,
+    "line": 20,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\server.js",
+    "length": 954
+  },
+  {
+    "n": 14,
+    "line": 30,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\package.json",
+    "length": 474
+  },
+  {
+    "n": 15,
+    "line": 32,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\vite.config.js",
+    "length": 291
+  },
+  {
+    "n": 16,
+    "line": 33,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\tailwind.config.js",
+    "length": 890
+  },
+  {
+    "n": 17,
+    "line": 34,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\postcss.config.js",
+    "length": 79
+  },
+  {
+    "n": 18,
+    "line": 35,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\index.html",
+    "length": 376
+  },
+  {
+    "n": 19,
+    "line": 36,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\main.jsx",
+    "length": 428
+  },
+  {
+    "n": 20,
+    "line": 37,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\index.css",
+    "length": 1272
+  },
+  {
+    "n": 21,
+    "line": 38,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\services\\api.js",
+    "length": 3041
+  },
+  {
+    "n": 22,
+    "line": 39,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\context\\AuthContext.jsx",
+    "length": 1259
+  },
+  {
+    "n": 23,
+    "line": 40,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\Navbar.jsx",
+    "length": 4051
+  },
+  {
+    "n": 24,
+    "line": 41,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\Footer.jsx",
+    "length": 1892
+  },
+  {
+    "n": 25,
+    "line": 42,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\UI.jsx",
+    "length": 2901
+  },
+  {
+    "n": 26,
+    "line": 43,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\HomePage.jsx",
+    "length": 9501
+  },
+  {
+    "n": 27,
+    "line": 44,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\LoginPage.jsx",
+    "length": 4138
+  },
+  {
+    "n": 28,
+    "line": 45,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\RegisterPage.jsx",
+    "length": 7939
+  },
+  {
+    "n": 29,
+    "line": 46,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\SurveysPage.jsx",
+    "length": 3509
+  },
+  {
+    "n": 30,
+    "line": 47,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\SurveyDetailPage.jsx",
+    "length": 10090
+  },
+  {
+    "n": 31,
+    "line": 48,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\ProfilePage.jsx",
+    "length": 4862
+  },
+  {
+    "n": 32,
+    "line": 49,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\FAQPage.jsx",
+    "length": 3625
+  },
+  {
+    "n": 33,
+    "line": 50,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\ContestsPage.jsx",
+    "length": 3957
+  },
+  {
+    "n": 34,
+    "line": 51,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\ParticipationsPage.jsx",
+    "length": 5568
+  },
+  {
+    "n": 35,
+    "line": 52,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\AdminPage.jsx",
+    "length": 2392
+  },
+  {
+    "n": 36,
+    "line": 53,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminOverview.jsx",
+    "length": 2624
+  },
+  {
+    "n": 37,
+    "line": 54,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminUsers.jsx",
+    "length": 5311
+  },
+  {
+    "n": 38,
+    "line": 55,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminSurveys.jsx",
+    "length": 7480
+  },
+  {
+    "n": 39,
+    "line": 56,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminContests.jsx",
+    "length": 7105
+  },
+  {
+    "n": 40,
+    "line": 57,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminFAQs.jsx",
+    "length": 4118
+  },
+  {
+    "n": 41,
+    "line": 58,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminParticipations.jsx",
+    "length": 1517
+  },
+  {
+    "n": 42,
+    "line": 59,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\App.jsx",
+    "length": 1630
+  },
+  {
+    "n": 43,
+    "line": 85,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\README.md",
+    "length": 5056
+  },
+  {
+    "n": 44,
+    "line": 86,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\QUICKSTART.md",
+    "length": 515
+  },
+  {
+    "n": 45,
+    "line": 135,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\index.html",
+    "length": 869
+  },
+  {
+    "n": 46,
+    "line": 135,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\index.css",
+    "length": 1661
+  },
+  {
+    "n": 47,
+    "line": 136,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\UI.jsx",
+    "length": 2902
+  },
+  {
+    "n": 48,
+    "line": 136,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\Footer.jsx",
+    "length": 1869
+  },
+  {
+    "n": 49,
+    "line": 136,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\Navbar.jsx",
+    "length": 3938
+  },
+  {
+    "n": 50,
+    "line": 137,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\LoginPage.jsx",
+    "length": 4141
+  },
+  {
+    "n": 51,
+    "line": 137,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\RegisterPage.jsx",
+    "length": 7921
+  },
+  {
+    "n": 52,
+    "line": 138,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\HomePage.jsx",
+    "length": 9417
+  },
+  {
+    "n": 53,
+    "line": 138,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\SurveysPage.jsx",
+    "length": 3259
+  },
+  {
+    "n": 54,
+    "line": 138,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\SurveyDetailPage.jsx",
+    "length": 10006
+  },
+  {
+    "n": 55,
+    "line": 138,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\ContestsPage.jsx",
+    "length": 3891
+  },
+  {
+    "n": 56,
+    "line": 138,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\FAQPage.jsx",
+    "length": 3605
+  },
+  {
+    "n": 57,
+    "line": 138,
+    "path": "unknown_57",
+    "length": 3893
+  },
+  {
+    "n": 58,
+    "line": 139,
+    "path": "unknown_58",
+    "length": 1541
+  },
+  {
+    "n": 59,
+    "line": 140,
+    "path": "unknown_59",
+    "length": 1541
+  },
+  {
+    "n": 60,
+    "line": 141,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\ProfilePage.jsx",
+    "length": 11
+  },
+  {
+    "n": 61,
+    "line": 142,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\ParticipationsPage.jsx",
+    "length": 5512
+  },
+  {
+    "n": 62,
+    "line": 143,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\AdminPage.jsx",
+    "length": 2394
+  },
+  {
+    "n": 63,
+    "line": 143,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminOverview.jsx",
+    "length": 2623
+  },
+  {
+    "n": 64,
+    "line": 143,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminUsers.jsx",
+    "length": 5286
+  },
+  {
+    "n": 65,
+    "line": 143,
+    "path": "unknown_65",
+    "length": 5625
+  },
+  {
+    "n": 66,
+    "line": 144,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminSurveys.jsx",
+    "length": 11
+  },
+  {
+    "n": 67,
+    "line": 148,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminSurveys.jsx",
+    "length": 1116
+  },
+  {
+    "n": 68,
+    "line": 151,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminContests.jsx",
+    "length": 888
+  },
+  {
+    "n": 69,
+    "line": 153,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminFAQs.jsx",
+    "length": 896
+  },
+  {
+    "n": 70,
+    "line": 155,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\components\\admin\\AdminParticipations.jsx",
+    "length": 1493
+  },
+  {
+    "n": 71,
+    "line": 160,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\authController.js",
+    "length": 2212
+  },
+  {
+    "n": 72,
+    "line": 167,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\surveyController.js",
+    "length": 1123
+  },
+  {
+    "n": 73,
+    "line": 173,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\userController.js",
+    "length": 2349
+  },
+  {
+    "n": 74,
+    "line": 173,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\contestController.js",
+    "length": 2238
+  },
+  {
+    "n": 75,
+    "line": 173,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\faqController.js",
+    "length": 1540
+  },
+  {
+    "n": 76,
+    "line": 173,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\controllers\\participationController.js",
+    "length": 1832
+  },
+  {
+    "n": 77,
+    "line": 174,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\backend\\src\\db.js",
+    "length": 15955
+  },
+  {
+    "n": 78,
+    "line": 254,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\tailwind.config.js",
+    "length": 2862
+  },
+  {
+    "n": 79,
+    "line": 254,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\index.css",
+    "length": 3322
+  },
+  {
+    "n": 80,
+    "line": 256,
+    "path": "unknown_80",
+    "length": 17691
+  },
+  {
+    "n": 81,
+    "line": 257,
+    "path": "unknown_81",
+    "length": 3145
+  },
+  {
+    "n": 82,
+    "line": 258,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\HomePage.jsx",
+    "length": 815
+  },
+  {
+    "n": 83,
+    "line": 263,
+    "path": "unknown_83",
+    "length": 1417
+  },
+  {
+    "n": 84,
+    "line": 264,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\HomePage.jsx",
+    "length": 2012
+  },
+  {
+    "n": 85,
+    "line": 266,
+    "path": "c:\\Users\\trant\\Downloads\\EProject3\\frontend\\src\\pages\\_append.js",
+    "length": 2207
+  }
+]

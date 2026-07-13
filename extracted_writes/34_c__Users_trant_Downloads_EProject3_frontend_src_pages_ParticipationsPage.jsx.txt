@@ -1,0 +1,127 @@
+=== Write tool call #34 ===
+Line: 51
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\pages\ParticipationsPage.jsx
+Content length: 5568
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { Spinner, Empty, Badge, Modal, useToast } from '../components/UI';
+
+export default function ParticipationsPage() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({ title: '', location: '', participant_count: 0, event_date: '', description: '' });
+
+  function load() {
+    api.myParticipations().then(setItems).catch(console.error).finally(() => setLoading(false));
+  }
+
+  useEffect(() => { load(); }, []);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    try {
+      await api.createParticipation(form);
+      toast.show('Ghi nhận buổi seminar thành công', 'success');
+      setModal(false);
+      setForm({ title: '', location: '', participant_count: 0, event_date: '', description: '' });
+      setLoading(true);
+      load();
+    } catch (err) {
+      toast.show(err.message, 'error');
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!confirm('Bạn có chắc muốn xóa bản ghi này?')) return;
+    try {
+      await api.deleteParticipation(id);
+      toast.show('Xóa thành công', 'success');
+      setItems(prev => prev.filter(i => i.id !== id));
+    } catch (err) {
+      toast.show(err.message, 'error');
+    }
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">🎤 Effective Participation</h1>
+          <p className="text-gray-500 mt-1">Ghi lại chi tiết các buổi seminar đã tổ chức</p>
+        </div>
+        {user && (
+          <button onClick={() => setModal(true)} className="btn-primary">
+            + Ghi nhận seminar
+          </button>
+        )}
+      </div>
+
+      {toast.Component}
+
+      {loading ? <Spinner /> :
+        items.length === 0 ? <Empty icon="🎤" title="Chưa có buổi seminar nào" description="Bắt đầu ghi nhận buổi seminar đầu tiên của bạn." /> :
+        <div className="space-y-4">
+          {items.map(p => (
+            <div key={p.id} className="card hover:shadow-lg transition-shadow">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge color={p.user_role === 'lecturer' ? 'blue' : 'green'}>
+                      {p.user_role === 'lecturer' ? 'Giảng viên' : 'Sinh viên'}
+                    </Badge>
+                    {p.event_date && <span className="text-sm text-gray-500">📅 {p.event_date}</span>}
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">{p.title}</h3>
+                  {p.description && <p className="text-gray-600 text-sm mb-3">{p.description}</p>}
+                  <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                    {p.location && <span>📍 {p.location}</span>}
+                    <span>👥 {p.participant_count} người tham gia</span>
+                    <span>✍️ {p.user_name}</span>
+                  </div>
+                </div>
+                <button onClick={() => handleDelete(p.id)} className="text-red-500 hover:text-red-700 text-sm">🗑️ Xóa</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      }
+
+      <Modal open={modal} onClose={() => setModal(false)} title="Ghi nhận buổi seminar mới">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tên buổi seminar *</label>
+            <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="input-field" required />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Địa điểm</label>
+              <input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="input-field" placeholder="Hội trường A" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Số người tham gia</label>
+              <input type="number" min="0" value={form.participant_count} onChange={e => setForm({ ...form, participant_count: Number(e.target.value) })} className="input-field" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ngày tổ chức</label>
+            <input type="date" value={form.event_date} onChange={e => setForm({ ...form, event_date: e.target.value })} className="input-field" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Mô tả chi tiết</label>
+            <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="input-field" rows={4} placeholder="Nội dung buổi seminar, diễn giả, kết quả..." />
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button type="button" onClick={() => setModal(false)} className="btn-secondary">Hủy</button>
+            <button type="submit" className="btn-primary">Lưu</button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+=== CONTENT END ===

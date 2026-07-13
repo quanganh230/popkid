@@ -1,0 +1,114 @@
+=== Write tool call #50 ===
+Line: 137
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\pages\LoginPage.jsx
+Content length: 4141
+=== CONTENT START ===
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export default function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const user = await login(email, password);
+      navigate(user.role === 'admin' ? '/admin' : '/');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function fillDemo(role) {
+    const creds = {
+      admin: { email: 'admin@survey.edu.vn', password: 'admin123' },
+      lecturer: { email: 'lecturer@survey.edu.vn', password: 'lecturer123' },
+      student: { email: 'student@survey.edu.vn', password: 'student123' },
+    };
+    setEmail(creds[role].email);
+    setPassword(creds[role].password);
+  }
+
+  return (
+    <div className="min-h-[calc(100vh-200px)] flex items-center justify-center py-12 px-4 animate-fade-in">
+      <div className="max-w-md w-full">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center text-white text-3xl mx-auto mb-4 shadow-lg">
+            🔐
+          </div>
+          <h2 className="text-3xl font-bold text-gray-900">Sign in</h2>
+          <p className="text-gray-500 mt-1">Welcome back! Please enter your details.</p>
+        </div>
+
+        <div className="card shadow-lg">
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+              ⚠️ {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                className="input-field"
+                placeholder="email@example.com"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="input-field"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+            <button type="submit" disabled={loading} className="btn-primary w-full !py-3">
+              {loading ? 'Signing in...' : 'Sign in'}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-6 border-t border-gray-100">
+            <p className="text-xs text-gray-500 text-center mb-3">Demo accounts:</p>
+            <div className="grid grid-cols-3 gap-2">
+              <button onClick={() => fillDemo('admin')} type="button" className="text-xs px-2 py-1.5 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100">
+                👑 Admin
+              </button>
+              <button onClick={() => fillDemo('lecturer')} type="button" className="text-xs px-2 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100">
+                🎓 Lecturer
+              </button>
+              <button onClick={() => fillDemo('student')} type="button" className="text-xs px-2 py-1.5 bg-green-50 text-green-700 rounded-lg hover:bg-green-100">
+                📚 Student
+              </button>
+            </div>
+          </div>
+
+          <p className="mt-6 text-center text-sm text-gray-600">
+            Don't have an account?{' '}
+            <Link to="/register" className="text-primary-600 font-semibold hover:text-primary-700">
+              Sign up now
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+=== CONTENT END ===

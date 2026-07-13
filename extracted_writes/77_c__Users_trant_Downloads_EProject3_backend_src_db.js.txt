@@ -1,0 +1,331 @@
+=== Write tool call #77 ===
+Line: 174
+Path: c:\Users\trant\Downloads\EProject3\backend\src\db.js
+Content length: 15955
+=== CONTENT START ===
+const initSqlJs = require('sql.js');
+const fs = require('fs');
+const path = require('path');
+
+const DB_PATH = path.join(__dirname, '..', 'data', 'survey.db');
+
+let db = null;
+
+async function initDatabase() {
+  const SQL = await initSqlJs();
+
+  // Load existing db if exists
+  if (fs.existsSync(DB_PATH)) {
+    const fileBuffer = fs.readFileSync(DB_PATH);
+    db = new SQL.Database(fileBuffer);
+  } else {
+    db = new SQL.Database();
+  }
+
+  createTables();
+  seedData();
+  saveDatabase();
+}
+
+function createTables() {
+  db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK(role IN ('admin','lecturer','student')),
+      student_staff_id TEXT,
+      class_name TEXT,
+      major TEXT,
+      enrollment_date TEXT,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS surveys (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      category TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      is_active INTEGER DEFAULT 1,
+      created_by INTEGER NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (created_by) REFERENCES users(id)
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS questions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      survey_id INTEGER NOT NULL,
+      question_text TEXT NOT NULL,
+      question_type TEXT NOT NULL CHECK(question_type IN ('single','multiple','text','rating')),
+      options TEXT,
+      order_num INTEGER DEFAULT 0,
+      FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS responses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      survey_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      submitted_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(survey_id, user_id),
+      FOREIGN KEY (survey_id) REFERENCES surveys(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS answers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      response_id INTEGER NOT NULL,
+      question_id INTEGER NOT NULL,
+      answer_text TEXT,
+      FOREIGN KEY (response_id) REFERENCES responses(id) ON DELETE CASCADE,
+      FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS contests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      prize TEXT,
+      status TEXT DEFAULT 'upcoming' CHECK(status IN ('upcoming','ongoing','finished')),
+      winner_id INTEGER,
+      winner_announcement TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (winner_id) REFERENCES users(id)
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS faqs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      question TEXT NOT NULL,
+      answer TEXT NOT NULL,
+      category TEXT,
+      order_num INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS participations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      location TEXT,
+      participant_count INTEGER DEFAULT 0,
+      event_date TEXT,
+      description TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+}
+
+function seedData() {
+  const bcrypt = require('bcryptjs');
+
+  const result = db.exec("SELECT COUNT(*) as c FROM users WHERE role='admin'");
+  const adminCount = result.length > 0 ? result[0].values[0][0] : 0;
+
+  if (adminCount === 0) {
+    // ===== USERS =====
+    const adminHash = bcrypt.hashSync('admin123', 10);
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, status)
+       VALUES (?, ?, ?, 'admin', 'approved')`,
+      ['System Administrator', 'admin@survey.edu.vn', adminHash]
+    );
+
+    const lecturerHash = bcrypt.hashSync('lecturer123', 10);
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'lecturer', ?, ?, ?, ?, 'approved')`,
+      ['Dr. Sarah Johnson', 'lecturer@survey.edu.vn', lecturerHash, 'GV001', 'Faculty of IT', 'Environmental Science', '2015-09-01']
+    );
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'lecturer', ?, ?, ?, ?, 'approved')`,
+      ['Prof. Michael Chen', 'm.chen@survey.edu.vn', bcrypt.hashSync('lecturer123', 10), 'GV002', 'Faculty of Engineering', 'Sustainable Development', '2010-08-15']
+    );
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'lecturer', ?, ?, ?, ?, 'approved')`,
+      ['Dr. Emily Rodriguez', 'e.rodriguez@survey.edu.vn', bcrypt.hashSync('lecturer123', 10), 'GV003', 'Faculty of Environmental Studies', 'Climate Science', '2018-01-10']
+    );
+
+    const studentHash = bcrypt.hashSync('student123', 10);
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, 'approved')`,
+      ['Alex Thompson', 'student@survey.edu.vn', studentHash, 'STU001', 'CS-K15', 'Computer Science', '2021-09-01']
+    );
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, 'approved')`,
+      ['Jessica Williams', 'j.williams@survey.edu.vn', bcrypt.hashSync('student123', 10), 'STU002', 'EE-K14', 'Electrical Engineering', '2022-09-01']
+    );
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, 'approved')`,
+      ['David Park', 'd.park@survey.edu.vn', bcrypt.hashSync('student123', 10), 'STU003', 'ENV-K16', 'Environmental Science', '2023-09-01']
+    );
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, 'pending')`,
+      ['Maria Santos', 'm.santos@survey.edu.vn', bcrypt.hashSync('student123', 10), 'STU004', 'BIO-K17', 'Biology', '2024-09-01']
+    );
+    db.run(
+      `INSERT INTO users (full_name, email, password_hash, role, student_staff_id, class_name, major, enrollment_date, status)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, 'pending')`,
+      ['James Lee', 'j.lee@survey.edu.vn', bcrypt.hashSync('student123', 10), 'STU005', 'ME-K15', 'Mechanical Engineering', '2021-09-01']
+    );
+
+    // ===== FAQs =====
+    const faqs = [
+      ['How do I register an account?', 'Click "Sign up" in the top-right corner, choose your role (Lecturer or Student), complete the form and submit. An Admin will approve your account within 24-48 hours.', 'Account'],
+      ['How long does account approval take?', 'Accounts are typically approved within 24-48 business hours. You will be able to sign in once your account is approved.', 'Account'],
+      ['How do I participate in a survey?', 'After signing in, visit the Home page or Surveys page, pick an open survey and click "Take Survey" to start.', 'Surveys'],
+      ['I get an error when submitting a survey. What should I do?', 'Check your network connection and make sure all required questions are answered. If the issue persists, contact an Admin via the Support page.', 'Issues'],
+      ['Why can I not participate in a survey?', 'This can happen if: (1) your account is not yet approved, (2) the survey has closed, (3) you have already submitted this survey. Check your home page for details.', 'Surveys'],
+      ['How do I edit my personal information?', 'Open the "Edit Profile" menu from the navigation bar, update your details and click "Save changes".', 'Account'],
+      ['I forgot my password. What now?', 'Please contact an Admin at admin@survey.edu.vn to request a password reset.', 'Account'],
+      ['How can I view survey results?', 'After submitting a survey you will see aggregated statistics. Some surveys publish full results once they close.', 'Surveys'],
+      ['Can I delete a seminar I logged?', 'Yes. Open the Seminars page, find the entry and click the delete button next to it. Please confirm the deletion in the dialog.', 'Seminars'],
+      ['Where can I propose a contest idea?', 'Please share your contest ideas by emailing admin@survey.edu.vn with the subject "Contest Proposal".', 'Contests'],
+    ];
+    faqs.forEach((f, i) => {
+      db.run(
+        `INSERT INTO faqs (question, answer, category, order_num) VALUES (?, ?, ?, ?)`,
+        [f[0], f[1], f[2], i]
+      );
+    });
+
+    // ===== SURVEYS =====
+    const surveys = [
+      {
+        title: 'Campus Facilities Satisfaction Survey',
+        description: 'Help us improve the quality of our classrooms, library, cafeteria and other campus facilities.',
+        category: 'Facilities',
+        start: '2026-07-01', end: '2026-08-31',
+        questions: [
+          { type: 'single', text: 'How would you rate the classrooms?', options: ['Excellent', 'Good', 'Average', 'Poor'] },
+          { type: 'rating', text: 'Rate the library overall' },
+          { type: 'single', text: 'How would you rate the cafeteria?', options: ['Excellent', 'Good', 'Average', 'Poor'] },
+          { type: 'text', text: 'What suggestions do you have to improve our facilities?' },
+        ]
+      },
+      {
+        title: 'Student Environmental Awareness 2026',
+        description: 'Measure how environmentally aware our students are and identify areas for educational programs.',
+        category: 'Environment',
+        start: '2026-07-15', end: '2026-09-30',
+        questions: [
+          { type: 'single', text: 'How often do you recycle at home?', options: ['Always', 'Often', 'Sometimes', 'Never'] },
+          { type: 'rating', text: 'How important is environmental protection to you?' },
+          { type: 'single', text: 'Do you use reusable items (bottles, bags)?', options: ['Always', 'Often', 'Sometimes', 'Never'] },
+          { type: 'text', text: 'What eco-friendly habit would you like to adopt this year?' },
+        ]
+      },
+      {
+        title: 'Online Learning Experience Feedback',
+        description: 'Share your thoughts on our online courses, learning materials and digital platforms.',
+        category: 'Academic',
+        start: '2026-06-01', end: '2026-12-31',
+        questions: [
+          { type: 'rating', text: 'Rate the overall quality of online courses' },
+          { type: 'single', text: 'Which device do you mainly use for online learning?', options: ['Laptop', 'Smartphone', 'Tablet', 'Desktop'] },
+          { type: 'rating', text: 'How responsive are lecturers in online discussions?' },
+          { type: 'text', text: 'What would make online learning better for you?' },
+        ]
+      },
+      {
+        title: 'Campus Green Initiatives Poll',
+        description: 'Vote for the green initiatives you would like to see implemented on campus this year.',
+        category: 'Environment',
+        start: '2026-07-10', end: '2026-09-15',
+        questions: [
+          { type: 'single', text: 'Which initiative matters most to you?', options: ['Solar panels on rooftops', 'More bicycle lanes', 'Plastic-free canteen', 'Tree planting program'] },
+          { type: 'rating', text: 'How would you rate the university\'s current sustainability efforts?' },
+          { type: 'single', text: 'Would you join a campus eco-club?', options: ['Yes, definitely', 'Maybe', 'Probably not', 'No'] },
+        ]
+      },
+      {
+        title: 'Mental Health & Wellbeing Check-in',
+        description: 'A short, anonymous check-in to help us support student wellbeing and mental health services.',
+        category: 'Wellbeing',
+        start: '2026-08-01', end: '2026-10-31',
+        questions: [
+          { type: 'rating', text: 'How would you rate your stress level this semester? (1=low, 5=high)' },
+          { type: 'single', text: 'Where do you usually go for support?', options: ['Family', 'Friends', 'Counsellor', 'Online resources', 'No-one'] },
+          { type: 'text', text: 'What wellness services would you like the university to offer?' },
+        ]
+      },
+    ];
+
+    surveys.forEach(s => {
+      const insertResult = runSql(
+        `INSERT INTO surveys (title, description, category, start_date, end_date, is_active, created_by)
+         VALUES (?, ?, ?, ?, ?, 1, 1)`,
+        [s.title, s.description, s.category, s.start, s.end]
+      );
+      const sid = insertResult.lastInsertRowid;
+      s.questions.forEach((q, i) => {
+        runSql(
+          `INSERT INTO questions (survey_id, question_text, question_type, options, order_num)
+           VALUES (?, ?, ?, ?, ?)`,
+          [sid, q.text, q.type, q.options ? JSON.stringify(q.options) : null, i + 1]
+        );
+      });
+    });
+
+    // ===== CONTESTS =====
+    runSql(
+      `INSERT INTO contests (title, description, start_date, end_date, prize, status)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      ['Green Idea Challenge 2026', 'Pitch your most creative idea to protect the environment. Open to all students and lecturers.', '2026-08-01', '2026-10-31', '$500 + Certificate of Excellence', 'upcoming']
+    );
+    runSql(
+      `INSERT INTO contests (title, description, start_date, end_date, prize, status)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      ['Campus Clean-up Photo Contest', 'Submit your best photo from a campus clean-up event. Showcase the impact our community can make!', '2026-07-15', '2026-08-30', '$300 + Eco-friendly gift pack', 'ongoing']
+    );
+    runSql(
+      `INSERT INTO contests (title, description, start_date, end_date, prize, status, winner_id, winner_announcement)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ['Climate Awareness Video Challenge', 'Create a short video (under 2 minutes) that raises awareness about climate change.', '2026-04-01', '2026-06-30', '$400 + Featured on university social media', 'finished', 4, 'Congratulations to Alex Thompson for the inspiring video "Small Steps, Big Impact"!']
+    );
+
+    // ===== PARTICIPATIONS (logged seminars) =====
+    runSql(
+      `INSERT INTO participations (user_id, title, location, participant_count, event_date, description)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [2, 'Climate Change and the Next Generation', 'Main Auditorium - University of Technology', 150, '2026-06-15', 'An engaging seminar on the impact of climate change on youth and concrete actions everyone can take. Featured guest speakers from regional environmental NGOs.']
+    );
+    runSql(
+      `INSERT INTO participations (user_id, title, location, participant_count, event_date, description)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [3, 'Renewable Energy: Solar and Wind Innovations', 'Engineering Building - Hall B', 90, '2026-05-20', 'A deep dive into the latest innovations in solar and wind energy. Live demonstrations of small-scale renewable kits.']
+    );
+    runSql(
+      `INSERT INTO participations (user_id, title, location, participant_count, event_date, description)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [4, 'Sustainable Cities: Urban Planning for the Future', 'Environmental Studies Center', 70, '2026-04-12', 'Exploring how urban planning can support biodiversity, reduce emissions and improve quality of life in growing cities.']
+    );
+  }
+}
+=== CONTENT END ===

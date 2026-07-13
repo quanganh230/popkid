@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-13T15:11:00.000Z",
+  "title": "Design System: Green Survey",
+  "extensions": {
+    "colorMeta": {
+      "green-600":  { "role": "primary", "displayName": "Canopy Green",       "canonical": "#16a34a", "tonalRamp": ["#052e16","#14532d","#166534","#15803d","#16a34a","#22c55e","#4ade80","#bbf7d0"] },
+      "green-700":  { "role": "primary", "displayName": "Forest Green",        "canonical": "#15803d", "tonalRamp": ["#052e16","#14532d","#166534","#15803d","#16a34a","#22c55e","#4ade80","#bbf7d0"] },
+      "green-50":   { "role": "neutral",  "displayName": "Mint Surface",        "canonical": "#f0fdf4", "tonalRamp": ["#052e16","#14532d","#166534","#15803d","#16a34a","#22c55e","#4ade80","#bbf7d0"] },
+      "gray-50":    { "role": "neutral",  "displayName": "Canvas Light",         "canonical": "#f9fafb", "tonalRamp": ["#030712","#111827","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#f3f4f6"] },
+      "gray-800":   { "role": "neutral",  "displayName": "Dark Surface",        "canonical": "#1f2937", "tonalRamp": ["#030712","#111827","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#f3f4f6"] },
+      "gray-900":   { "role": "neutral",  "displayName": "Near Black",           "canonical": "#111827", "tonalRamp": ["#030712","#111827","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#f3f4f6"] },
+      "gray-950":   { "role": "neutral",  "displayName": "Dark Canvas",         "canonical": "#030712", "tonalRamp": ["#030712","#111827","#1f2937","#374151","#4b5563","#6b7280","#9ca3af","#f3f4f6"] },
+      "white":      { "role": "neutral",  "displayName": "Surface White",       "canonical": "#ffffff" },
+      "blue-600":   { "role": "accent",   "displayName": "Facilities Blue",     "canonical": "#2563eb", "tonalRamp": ["#1e3a8a","#1d4ed8","#2563eb","#3b82f6","#60a5fa","#93c5fd","#bfdbfe","#dbeafe"] },
+      "violet-600": { "role": "accent",   "displayName": "Academic Violet",     "canonical": "#7c3aed", "tonalRamp": ["#3b0764","#4c1d95","#5b21b6","#6d28d9","#7c3aed","#8b5cf6","#a78bfa","#ede9fe"] },
+      "pink-600":   { "role": "accent",   "displayName": "Wellbeing Pink",      "canonical": "#db2777", "tonalRamp": ["#831843","#9d174d","#be185d","#db2777","#ec4899","#f472b6","#f9a8d4","#fce7f3"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display / Hero", "purpose": "Home page hero headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles and section headings." },
+      "title": { "displayName": "Title", "purpose": "Card titles, nav items, form labels." },
+      "body": { "displayName": "Body", "purpose": "Card descriptions, form inputs, prose. Max 65–75ch." },
+      "label": { "displayName": "Label", "purpose": "Chips, timestamps, axis labels." }
+    },
+    "shadows": [
+      { "name": "shadow-sm",      "value": "0 1px 2px rgba(0,0,0,0.05)",         "purpose": "Default card resting state." },
+      { "name": "shadow-md",      "value": "0 4px 6px rgba(0,0,0,0.07)",         "purpose": "Navbar, primary button default." },
+      { "name": "shadow-lg",      "value": "0 10px 15px rgba(0,0,0,0.1)",         "purpose": "Interactive card hover, modal backdrop." },
+      { "name": "shadow-xl",      "value": "0 20px 25px rgba(0,0,0,0.15)",       "purpose": "Primary button hover, CTA cards." },
+      { "name": "shadow-green",   "value": "0 4px 12px rgba(20,83,45,0.25)",     "purpose": "Dark mode green shadow on green elements." }
+    ],
+    "motion": [
+      { "name": "ease-standard",  "value": "cubic-bezier(0.4, 0, 0.2, 1)",      "purpose": "Default easing for state transitions. 150–250ms." },
+      { "name": "ease-out-quart", "value": "cubic-bezier(0.25, 1, 0.5, 1)",      "purpose": "Entrance reveals and card lifts." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary CTA. Green surface, white text, 12px radius. Used for main actions.",
+      "html": "<button class=\"ds-btn-primary\">Khảo sát ngay</button>",
+      "css": ".ds-btn-primary { background: #16a34a; color: #ffffff; padding: 10px 20px; font-size: 0.875rem; font-weight: 600; border: none; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(20,83,45,0.2); cursor: pointer; transition: background 150ms ease, box-shadow 150ms ease, transform 150ms ease; } .ds-btn-primary:hover { background: #15803d; box-shadow: 0 20px 25px rgba(0,0,0,0.15), 0 4px 12px rgba(20,83,45,0.25); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(34,197,94,0.4); } .ds-btn-primary:active { background: #166534; transform: translateY(0); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ghost/secondary button. Green border and text. Used for secondary CTAs.",
+      "html": "<button class=\"ds-btn-secondary\">Xem chi tiết</button>",
+      "css": ".ds-btn-secondary { background: transparent; color: #16a34a; padding: 10px 20px; font-size: 0.875rem; font-weight: 600; border: 1.5px solid #16a34a; border-radius: 12px; cursor: pointer; transition: background 150ms ease, color 150ms ease; } .ds-btn-secondary:hover { background: #f0fdf4; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(34,197,94,0.3); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Default card container. White surface, subtle border, 12px radius. Hovers with shadow lift.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-body\">Survey Card Content</div></div>",
+      "css": ".ds-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); overflow: hidden; transition: box-shadow 200ms ease, transform 200ms ease; } .ds-card:hover { box-shadow: 0 10px 15px rgba(0,0,0,0.1); transform: translateY(-2px); } .ds-card-body { padding: 20px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Default text input. White surface, gray border, 12px radius.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Nhập tên của bạn\" />",
+      "css": ".ds-input { background: #ffffff; color: #111827; padding: 10px 14px; font-size: 0.875rem; border: 1px solid #d1d5db; border-radius: 12px; width: 100%; box-sizing: border-box; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #9ca3af; } .ds-input:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.15); } .ds-input:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }"
+    },
+    {
+      "name": "Active Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Navbar link in active state. Green background, white text, rounded.",
+      "html": "<a class=\"ds-nav-link ds-nav-link--active\">Khảo sát</a>",
+      "css": ".ds-nav-link--active { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #16a34a; color: #ffffff; font-size: 0.875rem; font-weight: 500; border-radius: 12px; box-shadow: 0 2px 6px rgba(20,83,45,0.25); text-decoration: none; }"
+    },
+    {
+      "name": "Default Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Navbar link in default/hover state. Gray text, transparent bg, rounded.",
+      "html": "<a class=\"ds-nav-link\">Khảo sát</a>",
+      "css": ".ds-nav-link { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #374151; font-size: 0.875rem; font-weight: 500; border-radius: 12px; text-decoration: none; transition: background 150ms ease, color 150ms ease; } .ds-nav-link:hover { background: #f3f4f6; color: #111827; }"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "chip-category",
+      "description": "Survey category label chip. Light tinted background with matching dark text.",
+      "html": "<span class=\"ds-chip ds-chip--environment\">Môi trường</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; border-radius: 8px; } .ds-chip--environment { background: #d1fae5; color: #059669; } .ds-chip--facilities { background: #dbeafe; color: #2563eb; } .ds-chip--academic { background: #ede9fe; color: #7c3aed; } .ds-chip--wellbeing { background: #fce7f3; color: #db2777; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "General purpose badge/chip. Full-toned semantic colors.",
+      "html": "<span class=\"ds-badge ds-badge--green\">+50 pts</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; border-radius: 9999px; } .ds-badge--green { background: #f0fdf4; color: #15803d; } .ds-badge--blue { background: #eff6ff; color: #1d4ed8; } .ds-badge--gray { background: #f3f4f6; color: #374151; } .ds-badge--yellow { background: #fefce8; color: #a16207; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Green Blueprint",
+    "overview": "Green Survey is a professional institutional feedback platform, not a consumer app. Its visual language borrows from the vocabulary of plans, specifications, and trustworthy public infrastructure: structured grids, disciplined use of white space, and a green identity that signals environmental purpose without becoming decorative. The interface should feel like a well-run civic tool — credible, approachable, and organized. Motion is minimal and purposeful — state changes, not choreography.",
+    "keyCharacteristics": [
+      "Professional institutional feel — credible, not corporate-cold",
+      "Green-forward identity — mission color, not decoration",
+      "Structured and ordered — every element has a deliberate place",
+      "Restrained motion — state changes only, no entrance sequences",
+      "Dark mode supported — both palettes fully implemented"
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Green appears on primary actions and category chips. It never decorates page backgrounds, section dividers, or secondary UI elements. Its scarcity is its authority.", "section": "colors" },
+      { "name": "The Hierarchy Rule", "body": "Gray-500 is the floor for muted text. Never go lighter. Body text at gray-400 on a white background fails 4.5:1 contrast and must not ship.", "section": "colors" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest. Shadows appear only on hover or elevation. Static cards must not carry permanent shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use green-600 as the sole brand accent. Every primary action, every active nav state, every CTA button.",
+      "Do use category color chips (emerald/blue/violet/pink) for survey categorization — this is the one place where the palette expands purposefully.",
+      "Do use backdrop-blur on the navbar to feel integrated with the page beneath it.",
+      "Do keep motion to 150–250ms with cubic-bezier(0.4, 0, 0.2, 1) — state feedback only, never decorative.",
+      "Do show response counts and point values as legitimate data, not decorative badges."
+    ],
+    "donts": [
+      "Don't add side-stripe borders (border-left accent strips on cards). Use background tints or icon leads instead.",
+      "Don't use gradient text (background-clip: text). Use solid color for all body and label text.",
+      "Don't repeat identical card grids with no hierarchy variation.",
+      "Don't use gray-400 text on white backgrounds — it fails WCAG AA. Use gray-500 minimum for body text.",
+      "Don't add eyebrows above every section (small uppercase tracked labels). Use them once as a deliberate system element, not a default scaffold.",
+      "Don't number sections (01 / 02 / 03) unless the section is genuinely a sequence with ordered steps.",
+      "Don't animate images on hover. Hover effects target the card background, border, or shadow."
+    ]
+  }
+}

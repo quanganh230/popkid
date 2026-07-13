@@ -1,0 +1,102 @@
+=== Write tool call #57 ===
+Line: 138
+Path: unknown_57
+Content length: 3893
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { Spinner } from '../components/UI';
+
+const ROLE_LABELS = { admin: 'Administrator', lecturer: 'Lecturer', student: 'Student' };
+
+export default function ProfilePage() {
+  const { user, refreshUser } = useAuth();
+  const [form, setForm] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    api.me().then(u => {
+      setForm({
+        full_name: u.full_name || '',
+        student_staff_id: u.student_staff_id || '',
+        class_name: u.class_name || '',
+        major: u.major || '',
+        enrollment_date: u.enrollment_date || '',
+        password: '',
+      });
+    }).finally(() => setLoading(false));
+  }, []);
+
+  function update(k, v) { setForm(prev => ({ ...prev, [k]: v })); }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setMessage('');
+    try {
+      const payload = { ...form };
+      if (!payload.password) delete payload.password;
+      await api.updateProfile(payload);
+      setMessage('✓ Profile updated successfully');
+      await refreshUser();
+      setForm(prev => ({ ...prev, password: '' }));
+    } catch (err) {
+      setMessage('✕ ' + err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading || !form) return <div className="py-12"><Spinner size="lg" /></div>;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <h1 className="text-3xl font-bold text-gray-900 mb-6">👤 Edit Profile</h1>
+
+      <div className="card mb-6 bg-gradient-to-r from-primary-50 to-emerald-50 border-primary-100">
+        <div className="flex items-center gap-4">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 text-white flex items-center justify-center text-3xl font-bold">
+            {user.full_name?.charAt(0)?.toUpperCase()}
+          </div>
+          <div>
+            <div className="text-xl font-bold text-gray-900">{user.full_name}</div>
+            <div className="text-sm text-gray-600">{user.email}</div>
+            <div className="mt-1">
+              <span className="badge bg-primary-100 text-primary-800">{ROLE_LABELS[user.role]}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="card space-y-4">
+        {message && (
+          <div className={`p-3 rounded-lg text-sm ${message.startsWith('✓') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+            {message}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Full name</label>
+            <input type="text" value={form.full_name} onChange={e => update('full_name', e.target.value)} className="input-field" required />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {user.role === 'student' ? 'Student ID' : 'Staff ID'}
+            </label>
+            <input type="text" value={form.student_staff_id} onChange={e => update('student_staff_id', e.target.value)} className="input-field" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Class / Department</label>
+            <input type="text" value={form.class_name} onChange={e => update('class_name', e.target.value)} className="input-field" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Major</label>
+            <input
+=== CONTENT END ===

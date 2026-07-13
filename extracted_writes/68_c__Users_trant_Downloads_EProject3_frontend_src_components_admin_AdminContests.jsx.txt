@@ -1,0 +1,25 @@
+=== Write tool call #68 ===
+Line: 151
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\components\admin\AdminContests.jsx
+Content length: 888
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { Spinner, Modal, Badge, useToast } from '../UI';
+
+export default function AdminContests() {
+  const toast = useToast();
+  const [contests, setContests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [winnerModal, setWinnerModal] = useState(null);
+  const [form, setForm] = useState({ title: '', description: '', start_date: '', end_date: '', prize: '', status: 'upcoming' });
+  const [winnerForm, setWinnerForm] = useState({ winner_id: '', winner_announcement: '' });
+  const [users, setUsers] = useState([]);
+
+  function load() {
+    api.listContests().then(setContests).catch(console.error).finally(() => setLoading(false));
+  }
+  useEffect(() => { load(); api.listUsers().then(setUsers).catch(() => {}); }, []);
+}
+=== CONTENT END ===

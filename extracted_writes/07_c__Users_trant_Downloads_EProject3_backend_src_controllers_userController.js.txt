@@ -1,0 +1,69 @@
+=== Write tool call #7 ===
+Line: 14
+Path: c:\Users\trant\Downloads\EProject3\backend\src\controllers\userController.js
+Content length: 2456
+=== CONTENT START ===
+const { queryAll, queryOne, runSql } = require('../db');
+
+// List all users
+function listUsers(req, res) {
+  const { role, status } = req.query;
+  let sql = 'SELECT id, full_name, email, role, student_staff_id, class_name, major, enrollment_date, status, created_at FROM users WHERE 1=1';
+  const params = [];
+  if (role) { sql += ' AND role = ?'; params.push(role); }
+  if (status) { sql += ' AND status = ?'; params.push(status); }
+  sql += ' ORDER BY created_at DESC';
+  const users = queryAll(sql, params);
+  res.json(users);
+}
+
+// Approve user
+function approveUser(req, res) {
+  const { id } = req.params;
+  const user = queryOne('SELECT * FROM users WHERE id = ?', [id]);
+  if (!user) return res.status(404).json({ message: 'Không tìm thấy người dùng' });
+  if (user.status === 'approved') return res.status(400).json({ message: 'Tài khoản đã được duyệt' });
+
+  runSql("UPDATE users SET status = 'approved' WHERE id = ?", [id]);
+  res.json({ message: 'Phê duyệt tài khoản thành công' });
+}
+
+// Reject user
+function rejectUser(req, res) {
+  const { id } = req.params;
+  const user = queryOne('SELECT * FROM users WHERE id = ?', [id]);
+  if (!user) return res.status(404).json({ message: 'Không tìm thấy người dùng' });
+
+  runSql("UPDATE users SET status = 'rejected' WHERE id = ?", [id]);
+  res.json({ message: 'Đã từ chối tài khoản' });
+}
+
+// Delete user
+function deleteUser(req, res) {
+  const { id } = req.params;
+  const user = queryOne('SELECT * FROM users WHERE id = ?', [id]);
+  if (!user) return res.status(404).json({ message: 'Không tìm thấy người dùng' });
+  if (user.role === 'admin') return res.status(400).json({ message: 'Không thể xóa tài khoản Admin' });
+
+  runSql('DELETE FROM users WHERE id = ?', [id]);
+  res.json({ message: 'Xóa tài khoản thành công' });
+}
+
+// Stats overview
+function stats(req, res) {
+  const totalUsers = queryOne("SELECT COUNT(*) as c FROM users")[0];
+  const pendingUsers = queryOne("SELECT COUNT(*) as c FROM users WHERE status='pending'")[0];
+  const totalSurveys = queryOne("SELECT COUNT(*) as c FROM surveys")[0];
+  const totalResponses = queryOne("SELECT COUNT(*) as c FROM responses")[0];
+  const totalContests = queryOne("SELECT COUNT(*) as c FROM contests")[0];
+  res.json({
+    users: totalUsers,
+    pending_users: pendingUsers,
+    surveys: totalSurveys,
+    responses: totalResponses,
+    contests: totalContests
+  });
+}
+
+module.exports = { listUsers, approveUser, rejectUser, deleteUser, stats };
+=== CONTENT END ===

@@ -1,0 +1,248 @@
+=== Write tool call #30 ===
+Line: 47
+Path: c:\Users\trant\Downloads\EProject3\frontend\src\pages\SurveyDetailPage.jsx
+Content length: 10090
+=== CONTENT START ===
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { Spinner, Empty, Badge } from '../components/UI';
+
+export default function SurveyDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [survey, setSurvey] = useState(null);
+  const [results, setResults] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.getSurvey(id).then(setSurvey).catch(() => setError('Không tìm thấy khảo sát')).finally(() => setLoading(false));
+  }, [id]);
+
+  function setAnswer(qid, value) {
+    setAnswers(prev => ({ ...prev, [qid]: value }));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+
+    const payload = Object.entries(answers).map(([qid, value]) => ({
+      question_id: Number(qid),
+      answer: value
+    }));
+
+    if (payload.length < (survey.questions?.length || 0)) {
+      if (!confirm('Bạn chưa trả lời hết câu hỏi. Bạn vẫn muốn nộp?')) return;
+    }
+
+    setSubmitting(true);
+    try {
+      await api.submitSurvey(id, payload);
+      setSubmitted(true);
+      // Refresh results
+      const r = await api.surveyResults(id);
+      setResults(r);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (loading) return <div className="max-w-4xl mx-auto py-12"><Spinner size="lg" /></div>;
+  if (error && !survey) return <div className="max-w-4xl mx-auto py-12"><Empty title={error} /></div>;
+  if (!survey) return null;
+
+  const closed = survey.end_date && new Date(survey.end_date) < new Date();
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <Link to="/surveys" className="text-primary-600 hover:text-primary-700 text-sm mb-4 inline-block">← Quay lại bảng khảo sát</Link>
+
+      <div className="card shadow-md mb-6">
+        <div className="flex items-start justify-between mb-3">
+          {survey.category && <Badge color="green">{survey.category}</Badge>}
+          {closed ? <Badge color="gray">Đã đóng</Badge> : <Badge color="green">Đang mở</Badge>}
+        </div>
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">{survey.title}</h1>
+        <p className="text-gray-600 mb-4">{survey.description}</p>
+        <div className="flex flex-wrap gap-4 text-sm text-gray-500 pt-3 border-t border-gray-100">
+          <span>👤 Tạo bởi: {survey.creator_name || 'Admin'}</span>
+          {survey.start_date && <span>📅 Bắt đầu: {survey.start_date}</span>}
+          {survey.end_date && <span>⏰ Kết thúc: {survey.end_date}</span>}
+          <span>📊 {survey.response_count} lượt tham gia</span>
+        </div>
+      </div>
+
+      {submitted && (
+        <div className="card bg-green-50 border-green-200 mb-6">
+          <div className="flex items-center gap-3">
+            <div className="text-3xl">🎉</div>
+            <div>
+              <h3 className="font-bold text-green-900">Cảm ơn bạn đã tham gia khảo sát!</h3>
+              <p className="text-sm text-green-700">Phản hồi của bạn đã được ghi nhận. Dưới đây là thống kê tổng hợp.</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!user && !submitted && (
+        <div className="card bg-amber-50 border-amber-200 mb-6">
+          <p className="text-amber-800 text-center">
+            🔒 Vui lòng <Link to="/login" className="underline font-medium">đăng nhập</Link> để tham gia khảo sát.
+          </p>
+        </div>
+      )}
+
+      {/* Survey form */}
+      {user && !submitted && !closed && (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {survey.questions?.map((q, idx) => (
+            <div key={q.id} className="card">
+              <div className="flex items-start gap-3 mb-3">
+                <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold flex-shrink-0">
+                  {idx + 1}
+                </div>
+                <h3 className="font-semibold text-gray-900">{q.question_text}</h3>
+              </div>
+
+              {q.question_type === 'single' && q.options && (
+                <div className="space-y-2 ml-11">
+                  {q.options.map(opt => (
+                    <label key={opt} className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                      <input
+                        type="radio"
+                        name={`q_${q.id}`}
+                        value={opt}
+                        checked={answers[q.id] === opt}
+                        onChange={e => setAnswer(q.id, e.target.value)}
+                        className="w-4 h-4 text-primary-600"
+                      />
+                      <span className="text-gray-700">{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {q.question_type === 'rating' && (
+                <div className="ml-11 flex gap-2">
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setAnswer(q.id, n)}
+                      className={`w-12 h-12 rounded-lg text-lg font-bold transition-all ${
+                        answers[q.id] === n
+                          ? 'bg-primary-600 text-white scale-110'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {q.question_type === 'text' && (
+                <div className="ml-11">
+                  <textarea
+                    value={answers[q.id] || ''}
+                    onChange={e => setAnswer(q.id, e.target.value)}
+                    className="input-field"
+                    rows={4}
+                    placeholder="Nhập câu trả lời của bạn..."
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">⚠️ {error}</div>
+          )}
+
+          <button type="submit" disabled={submitting} className="btn-primary w-full !py-3">
+            {submitting ? 'Đang nộp...' : 'Nộp khảo sát'}
+          </button>
+        </form>
+      )}
+
+      {/* Results display */}
+      {(submitted || (user && survey.response_count > 0)) && (
+        <div className="mt-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">📊 Kết quả thống kê</h2>
+          {submitted ? null : (
+            <button
+              onClick={async () => {
+                const r = await api.surveyResults(id);
+                setResults(r);
+              }}
+              className="btn-secondary mb-4"
+            >
+              Xem thống kê ({survey.response_count} lượt)
+            </button>
+          )}
+          {results && (
+            <div className="space-y-4">
+              <div className="card bg-blue-50 border-blue-200">
+                <div className="text-sm text-blue-700">Tổng số người đã tham gia</div>
+                <div className="text-3xl font-bold text-blue-900">{results.total_responses}</div>
+              </div>
+              {results.stats?.map((stat, i) => {
+                const question = survey.questions.find(q => q.id === stat.question_id);
+                if (!question) return null;
+                return (
+                  <div key={stat.question_id} className="card">
+                    <h4 className="font-semibold text-gray-900 mb-3">
+                      Câu {i + 1}: {question.question_text}
+                    </h4>
+                    {stat.type === 'single' && (
+                      <div className="space-y-2">
+                        {Object.entries(stat.distribution).map(([k, v]) => {
+                          const pct = stat.total ? (v / stat.total * 100).toFixed(1) : 0;
+                          return (
+                            <div key={k}>
+                              <div className="flex justify-between text-sm mb-1">
+                                <span>{k}</span>
+                                <span className="text-gray-500">{v} ({pct}%)</span>
+                              </div>
+                              <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                <div className="bg-primary-500 h-full transition-all" style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {stat.type === 'rating' && (
+                      <div className="text-center py-4">
+                        <div className="text-5xl font-bold text-primary-600">{stat.average}</div>
+                        <div className="text-sm text-gray-500 mt-1">⭐ Điểm trung bình (từ {stat.total} lượt)</div>
+                      </div>
+                    )}
+                    {stat.type === 'text' && (
+                      <div className="space-y-2 max-h-64 overflow-y-auto">
+                        {stat.answers.length === 0 ? <p className="text-sm text-gray-500">Chưa có phản hồi.</p> :
+                          stat.answers.slice(0, 10).map((a, idx) => (
+                            <div key={idx} className="p-2 bg-gray-50 rounded text-sm text-gray-700">"{a}"</div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+=== CONTENT END ===
